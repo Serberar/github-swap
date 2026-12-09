@@ -567,3 +567,41 @@ details.more[open] summary { border-bottom: 1px solid var(--border); border-radi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Estado de cada cuenta: una fila por cosa que tiene que funcionar */
+.card.account.has-problem { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
+.checks { display: flex; flex-direction: column; margin: 8px 0 4px; }
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.check b { font-size: 14px; }
+.check .muted { overflow-wrap: anywhere; }
+.check .path { font-size: 13px; color: var(--text); }
+.check-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.check.ok .check-icon { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.check.warn .check-icon { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.check.warn b { color: var(--warn); }
+.check > button { flex: none; }
+
+/* Diálogo de token: dos maneras, una al lado de otra */
+.options { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 16px; }
+.option { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface-2); }
+.option h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 15px; }
+.tok-form { display: flex; gap: 8px; }
+.tok-form input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }

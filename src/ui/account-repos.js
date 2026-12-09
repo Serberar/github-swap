@@ -34,6 +34,17 @@ async function reloadRepos() {
       (res.folder ? `se guardan en ${res.folder}` : 'la primera vez que descargues te preguntaremos dónde guardarlos');
     renderRepos();
   } catch (err) {
+    if (/ya no acepta el acceso/.test(err.message)) {
+      $('#repo-list').innerHTML = `<div class="pending setup">
+          <div class="grow">
+            <b>⚠️ El token de @${esc(pageAccount.githubUser)} ha caducado o se revocó</b>
+            <div class="muted">GitHub lo rechaza, así que no se pueden ver los proyectos. Descargar y subir cambios sigue funcionando.</div>
+          </div>
+          <button class="primary" id="renew-token">Renovar token</button>
+        </div>`;
+      $('#renew-token').addEventListener('click', () => tokenModal({ ...pageAccount, access: 'expired' }, reloadRepos));
+      return;
+    }
     $('#repo-list').innerHTML = `<div class="result err">${esc(err.message)}</div>`;
   }
 }

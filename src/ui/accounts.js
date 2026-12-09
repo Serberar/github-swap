@@ -77,62 +77,69 @@ function renderAccounts() {
     list.innerHTML = `<div class="card"><h3>Aún no hay cuentas</h3><p class="muted">Pulsa «Añadir cuenta» y te guiamos paso a paso.</p></div>`;
     return;
   }
-  list.innerHTML = accounts
-    .map((a) => {
-      const isDefault = a.email && a.email === globalIdentity.email;
-      const status = a.githubUser
-        ? `<span class="ok-text">✓ Conectada como @${esc(a.githubUser)}</span>`
-        : checking && a.hasKey
-          ? `<span class="muted">Comprobando conexión…</span>`
-          : `<span class="warn-text">⚠️ ${a.hasKey ? 'No conecta con GitHub' : 'Falta la llave'}</span>`;
-      const folder = a.folders.length
-        ? a.folders.map((f) => `<div class="path" title="${esc(f)}">${esc(shortPath(f))}</div>`).join('')
-        : `<div class="muted">Aún no hay ninguna. Te la pediremos la primera vez que descargues un proyecto.</div>`;
-      const keyName = a.keyFile ? a.keyFile.split(/[\\/]/).pop() : null;
-      const main = !a.githubUser
-        ? checking && a.hasKey
-          ? ''
-          : `<button class="primary" data-act="finish">Terminar configuración</button>`
-        : hasGh
-          ? `<button class="primary" data-act="${a.apiAccess ? 'projects' : 'grant'}">📂 Ver mis proyectos</button>`
-          : `<span class="muted">Instala GitHub CLI (cli.github.com) para ver y crear proyectos desde aquí.</span>`;
-      return `
-      <article class="card account" data-alias="${esc(a.alias)}">
-        <div class="card-head">
-          ${avatar(a)}
-          <div class="grow">
-            <h3>${esc(a.label)}
-              <button class="icon" data-act="edit" title="Editar nombre y email" aria-label="Editar">✏️</button>
-              ${isDefault ? '<span class="badge neutral" title="Se usa en los proyectos que no están en la carpeta de ninguna cuenta">Por defecto</span>' : ''}
-            </h3>
-            <div>${status}</div>
-            <div class="muted">${esc(a.name || 'Sin nombre')} · ${esc(a.email || 'sin email')}</div>
-          </div>
+  list.innerHTML = accounts.map(accountCard).join('');
+}
+
+// Una fila de estado: icono, qué es, cómo está y, si hace falta, el botón que lo arregla.
+function check(state, title, text, action = '') {
+  const icon = { ok: '✓', warn: '!', wait: '…', off: '–' }[state];
+  return `<div class="check ${state}">
+      <span class="check-icon" aria-hidden="true">${icon}</span>
+      <div class="grow"><b>${title}</b><div class="muted">${text}</div></div>
+      ${action}
+    </div>`;
+}
+
+function accountCard(a) {
+  const isDefault = a.email && a.email === globalIdentity.email;
+  const keyName = a.keyFile ? a.keyFile.split(/[\\/]/).pop() : null;
+
+  // 1. Git (llave SSH): descargar y subir cambios
+  const git = a.githubUser
+    ? check('ok', 'Descargar y subir cambios', `Llave SSH ${esc(keyName || '')} · conecta como @${esc(a.githubUser)}`,
+        '<button class="link" data-act="copy-key" title="Copiar la llave pública">Copiar llave</button>')
+    : checking && a.hasKey
+      ? check('wait', 'Descargar y subir cambios', 'Comprobando la llave con GitHub…')
+      : check('warn', 'Descargar y subir cambios', a.hasKey ? 'La llave no conecta con GitHub.' : 'Falta la llave SSH.',
+          '<button class="primary" data-act="finish">Arreglar</button>');
+
+  // 2. Token de la API: ver, crear y gestionar proyectos desde la app
+  let api;
+  if (!a.githubUser) api = check('off', 'Ver y crear proyectos', 'Primero hay que conectar la llave.');
+  else if (!hasGh) api = check('off', 'Ver y crear proyectos', 'Instala GitHub CLI (cli.github.com) para usarlo desde aquí.');
+  else if (a.access === 'ok') api = check('ok', 'Ver y crear proyectos', 'Acceso con token guardado y válido.', '<button class="link" data-act="token">Cambiar token</button>');
+  else if (a.access === 'unknown') api = check('ok', 'Ver y crear proyectos', 'No se pudo comprobar el token (¿sin internet?).', '<button class="link" data-act="token">Cambiar token</button>');
+  else if (a.access === 'expired') api = check('warn', 'Ver y crear proyectos', 'El token ha caducado o se revocó: GitHub lo rechaza.', '<button class="primary" data-act="token">Renovar token</button>');
+  else api = check('warn', 'Ver y crear proyectos', 'Falta darle acceso a la app (una sola vez).', '<button class="primary" data-act="token">Dar acceso</button>');
+
+  // 3. Carpeta
+  const folder = a.folders.length
+    ? check('ok', 'Carpeta de sus proyectos', a.folders.map((f) => `<span class="path" title="${esc(f)}">${esc(shortPath(f))}</span>`).join('<br>') +
+        '<div class="small">Todo lo que haya dentro usa esta cuenta solo.</div>', '<button class="link" data-act="set-folder">Cambiar</button>')
+    : check('off', 'Carpeta de sus proyectos', 'Aún ninguna: se pide al descargar el primer proyecto.', '<button class="link" data-act="set-folder">Elegir</button>');
+
+  const canOpen = a.githubUser && hasGh && a.apiAccess;
+  const problem = !a.githubUser ? !(checking && a.hasKey) : hasGh && !a.apiAccess;
+  return `
+    <article class="card account${problem ? ' has-problem' : ''}" data-alias="${esc(a.alias)}">
+      <div class="card-head">
+        ${avatar(a)}
+        <div class="grow">
+          <h3>${esc(a.label)}
+            ${isDefault ? '<span class="badge neutral" title="Se usa en los proyectos que no están en la carpeta de ninguna cuenta">Por defecto</span>' : ''}
+          </h3>
+          <div class="muted">${a.githubUser ? '@' + esc(a.githubUser) + ' · ' : ''}${esc(a.name || 'Sin nombre')} · ${esc(a.email || 'sin email')}</div>
         </div>
-        <div class="acc-row">
-          <div class="grow">
-            <div class="label">📁 Sus proyectos se guardan en</div>
-            ${folder}
-            ${a.folders.length ? '<div class="muted small">Todo lo que haya en esta carpeta usa esta cuenta automáticamente.</div>' : ''}
-          </div>
-          <button class="link" data-act="set-folder">${a.folders.length ? 'Cambiar' : 'Elegir'}</button>
-        </div>
-        <div class="acc-row">
-          <div class="grow">
-            <div class="label">🔑 Llave SSH</div>
-            <div class="path">${keyName ? esc(keyName) : '—'}</div>
-          </div>
-          ${a.hasKey ? '<button class="link" data-act="copy-key">Copiar llave pública</button>' : ''}
-        </div>
-        <div class="acc-foot">
-          ${main}
-          <span class="grow"></span>
-          ${isDefault ? '' : `<button class="link" data-act="default" title="Se usará en los proyectos que no estén en la carpeta de ninguna cuenta">Usar por defecto</button>`}
-          ${a.managed ? `<button class="link danger" data-act="remove">Quitar</button>` : ''}
-        </div>
-      </article>`;
-    })
-    .join('');
+        <button class="icon" data-act="edit" title="Editar nombre y email" aria-label="Editar">✏️</button>
+      </div>
+      <div class="checks">${git}${api}${folder}</div>
+      <div class="acc-foot">
+        ${canOpen ? '<button class="primary" data-act="projects">📂 Ver sus proyectos</button>' : ''}
+        <span class="grow"></span>
+        ${isDefault ? '' : '<button class="link" data-act="default" title="Se usará en los proyectos que no estén en la carpeta de ninguna cuenta">Usar por defecto</button>'}
+        ${a.managed ? '<button class="link danger" data-act="remove">Quitar</button>' : ''}
+      </div>
+    </article>`;
 }
 
 // Comprueba en segundo plano que cada llave sigue funcionando (sin botón «Comprobar»).
@@ -156,7 +163,8 @@ $('#account-list').addEventListener('click', async (e) => {
     case 'projects':
       return openAccountPage(acc);
     case 'grant':
-      return grantAccess(acc);
+    case 'token':
+      return tokenModal(acc);
     case 'edit':
       return editAccount(acc);
     case 'set-folder':

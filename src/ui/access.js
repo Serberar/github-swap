@@ -85,3 +85,68 @@ async function grantAccess(acc) {
   await loadAccounts();
   openAccountPage(accounts.find((a) => a.alias === acc.alias));
 }
+
+// Dar, renovar o cambiar el acceso (token) de una cuenta: con el navegador o pegando un token.
+const TOKEN_URL =
+  'https://github.com/settings/tokens/new?description=GitHub%20Swap&scopes=repo,read:org,admin:public_key';
+
+function tokenModal(acc, onDone) {
+  const what = { expired: 'Renovar el token', none: 'Dar acceso a tus proyectos' }[acc.access] || 'Cambiar el token';
+  const why = {
+    expired: 'GitHub ya no acepta el token guardado (caducó o se revocó). Mientras, descargar y subir cambios sigue funcionando: solo falla ver y crear proyectos desde la app.',
+    none: 'Solo hay que hacerlo una vez: con esto la app puede ver, crear y configurar tus proyectos.',
+  }[acc.access] || 'Sustituye el token guardado por otro.';
+  modalBody.innerHTML = `
+    <h2>${esc(what)} de «${esc(acc.label)}»</h2>
+    <p class="muted">${esc(why)}</p>
+    <div class="options">
+      <section class="option">
+        <h3>Con el navegador <span class="badge ok">Recomendado</span></h3>
+        <p class="muted">Entras en GitHub como <b>@${esc(acc.githubUser)}</b>, pegas un código y aceptas.</p>
+        <button class="primary" id="tok-web">Usar el navegador</button>
+      </section>
+      <section class="option">
+        <h3>Pegando un token</h3>
+        <ol class="howto">
+          <li><button class="link" id="tok-open">Crear token en GitHub ↗</button> (con la sesión de @${esc(acc.githubUser)}; los permisos ya van marcados).</li>
+          <li>Pulsa «Generate token», cópialo y pégalo aquí:</li>
+        </ol>
+        <form id="tok-form" class="tok-form">
+          <input name="token" type="password" placeholder="ghp_…" autocomplete="off" spellcheck="false" aria-label="Token" required>
+          <button class="primary" type="submit">Guardar</button>
+        </form>
+        <div id="tok-msg"></div>
+      </section>
+    </div>
+    <div class="modal-actions"><button type="button" data-close>Cerrar</button></div>`;
+  modal.showModal();
+  document.activeElement?.blur();
+
+  $('#tok-open').addEventListener('click', () => call('openOnGitHub', TOKEN_URL));
+  $('#tok-web').addEventListener('click', async () => {
+    modal.close();
+    await grantAccess(acc);
+  });
+  $('#tok-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const msg = $('#tok-msg');
+    msg.innerHTML = '';
+    btn.disabled = true;
+    btn.textContent = 'Comprobando…';
+    call('saveToken', acc.alias, e.target.token.value)
+      .then(async () => {
+        modal.close();
+        toast('Token guardado ✓');
+        await loadAccounts();
+        onDone?.();
+      })
+      .catch((err) => {
+        msg.innerHTML = `<div class="result err">${esc(err.message)}</div>`;
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Guardar';
+      });
+  });
+}

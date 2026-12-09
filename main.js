@@ -94,7 +94,9 @@ const handlers = {
     const t = await tools.status();
     await Promise.all(
       accounts.map(async (a) => {
-        a.apiAccess = t.gh && !!a.githubUser && !!(await github.token(a.githubUser));
+        // access: 'ok' | 'none' | 'expired' | 'unknown' (sin red)
+        a.access = t.gh && a.githubUser ? await github.accessState(a.githubUser) : 'none';
+        a.apiAccess = a.access === 'ok' || a.access === 'unknown';
       })
     );
     return { accounts, hasGh: t.gh, hasGit: t.git, global: t.git ? await git.getGlobalIdentity() : {} };
@@ -131,6 +133,11 @@ const handlers = {
       );
     }
     return user;
+  },
+
+  // Token pegado a mano (si el login con código no va o se prefiere así).
+  async saveToken(alias, token) {
+    return github.saveToken(readyAccount(alias).githubUser, token);
   },
 
   async cancelAccess() {

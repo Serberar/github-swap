@@ -20,6 +20,7 @@ const shared = [
   'esc',
   'globalIdentity',
   'grantAccess',
+  'tokenModal',
   'grantPending',
   'hasGh',
   'labelFor',

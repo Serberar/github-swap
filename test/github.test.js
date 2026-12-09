@@ -163,3 +163,30 @@ test('subir una llave que ya estaba no es un error, pero otros fallos sí', asyn
 test('cancelar un login que no ha empezado no hace nada', () => {
   assert.doesNotThrow(() => github.cancelLogin());
 });
+
+test('accessState distingue token válido, rechazado por GitHub y ausente', async () => {
+  routes['GET /user'] = [200, { login: 'ana' }];
+  assert.equal(await github.accessState('ana'), 'ok');
+  routes['GET /user'] = [401, { message: 'Bad credentials' }];
+  assert.equal(await github.accessState('ana'), 'expired');
+  assert.equal(await github.accessState('luis'), 'none');
+  global.fetch = async () => {
+    throw new Error('sin red');
+  };
+  assert.equal(await github.accessState('ana'), 'unknown');
+});
+
+test('un token rechazado por GitHub en la API se explica y se marca como caducado', async () => {
+  routes['GET /user/repos'] = [401, { message: 'Bad credentials' }];
+  await assert.rejects(github.listRepos('ana'), (err) => err.code === 'expired' && /ya no acepta/.test(err.message));
+});
+
+test('saveToken no guarda un token que no vale o que es de otra cuenta', async () => {
+  await assert.rejects(github.saveToken('ana', '  '), /Pega el token/);
+  await assert.rejects(github.saveToken('ana', 'ghp_a b'), /espacios/);
+  routes['GET /user'] = [401, { message: 'Bad credentials' }];
+  await assert.rejects(github.saveToken('ana', 'ghp_x'), /no acepta ese token/);
+  routes['GET /user'] = [200, { login: 'luis' }];
+  await assert.rejects(github.saveToken('ana', 'ghp_x'), /es de @luis/);
+  assert.ok(!ghCalls.some((c) => c.includes('--with-token')), 'no llega a gh');
+});
