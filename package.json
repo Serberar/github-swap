@@ -1,6 +1,6 @@
 {
   "name": "github-swap",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Gestiona varias cuentas de GitHub (claves SSH, identidades y repos) desde una interfaz sencilla",
   "author": "Sergio Bernabé",
   "main": "main.js",
@@ -58,7 +58,8 @@
       "executableName": "github-swap",
       "category": "Development",
       "synopsis": "Varias cuentas de GitHub en el mismo equipo",
-      "maintainer": "Sergio Bernabé <Serberar@users.noreply.github.com>"
+      "maintainer": "Sergio Bernabé <Serberar@users.noreply.github.com>",
+      "syncDesktopName": true
     },
     "deb": {
       "packageName": "github-swap",
@@ -79,7 +80,9 @@
         "libasound2 | libasound2t64",
         "libgbm1"
       ]
-    }
+    },
+    "icon": "src/icon.png"
   },
-  "homepage": "https://github.com/Serberar/github-swap"
+  "homepage": "https://github.com/Serberar/github-swap",
+  "desktopName": "github-swap.desktop"
 }

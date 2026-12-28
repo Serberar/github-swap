@@ -14,7 +14,7 @@ function renderSetup(hasGit) {
     ? ''
     : `<div class="pending setup">
         <div class="grow">
-          <b>⚠️ Falta Git en este ordenador</b>
+          <b>${icon('warn')} Falta Git en este ordenador</b>
           <div class="muted">Sin Git la app no puede descargar ni subir proyectos. Se instala en un par de minutos; el sistema te pedirá permiso.</div>
         </div>
         <button class="primary" id="install-git">Instalar Git</button>
@@ -58,11 +58,12 @@ $('#check-update').addEventListener('click', (e) =>
   })
 );
 
-// Rutas más cortas para leer: «C:\Users\X\Desktop\…» → «Escritorio\…».
+// Rutas más cortas para leer: «C:\Users\X\Desktop\…» → «Escritorio\…»; «/home/x/…» → «~/…».
 function shortPath(p) {
   return String(p || '')
     .replace(/^[A-Z]:\\Users\\[^\\]+\\(Desktop|Escritorio)(?=\\|$)/i, 'Escritorio')
-    .replace(/^[A-Z]:\\Users\\[^\\]+(?=\\|$)/i, 'Mi carpeta de usuario');
+    .replace(/^[A-Z]:\\Users\\[^\\]+(?=\\|$)/i, 'Mi carpeta de usuario')
+    .replace(/^\/home\/[^/]+(?=\/|$)/, '~');
 }
 
 function avatar(a) {
@@ -130,11 +131,11 @@ function accountCard(a) {
           </h3>
           <div class="muted">${a.githubUser ? '@' + esc(a.githubUser) + ' · ' : ''}${esc(a.name || 'Sin nombre')} · ${esc(a.email || 'sin email')}</div>
         </div>
-        <button class="icon" data-act="edit" title="Editar nombre y email" aria-label="Editar">✏️</button>
+        <button class="icon" data-act="edit" title="Editar nombre y email" aria-label="Editar">${icon('edit')}</button>
       </div>
       <div class="checks">${git}${api}${folder}</div>
       <div class="acc-foot">
-        ${canOpen ? '<button class="primary" data-act="projects">📂 Ver sus proyectos</button>' : ''}
+        ${canOpen ? '<button class="primary" data-act="projects">' + icon('folder') + ' Ver sus proyectos</button>' : ''}
         <span class="grow"></span>
         ${isDefault ? '' : '<button class="link" data-act="default" title="Se usará en los proyectos que no estén en la carpeta de ninguna cuenta">Usar por defecto</button>'}
         ${a.managed ? '<button class="link danger" data-act="remove">Quitar</button>' : ''}

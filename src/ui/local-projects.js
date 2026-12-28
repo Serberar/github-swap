@@ -49,8 +49,8 @@ function renderLocal(scan) {
       const title = acc
         ? `${esc(acc.label)} ${acc.githubUser ? `<span class="muted">@${esc(acc.githubUser)}</span>` : ''}`
         : key === 'https'
-          ? '⚠️ Sin cuenta asignada <span class="muted">elige una para que no te pida contraseñas</span>'
-          : '⚠️ Cuenta desconocida';
+          ? icon('warn') + ' Sin cuenta asignada <span class="muted">elige una para que no te pida contraseñas</span>'
+          : icon('warn') + ' Cuenta desconocida';
       const rows = groups
         .get(key)
         .map(

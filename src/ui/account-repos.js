@@ -37,7 +37,7 @@ async function reloadRepos() {
     if (/ya no acepta el acceso/.test(err.message)) {
       $('#repo-list').innerHTML = `<div class="pending setup">
           <div class="grow">
-            <b>⚠️ El token de @${esc(pageAccount.githubUser)} ha caducado o se revocó</b>
+            <b>${icon('warn')} El token de @${esc(pageAccount.githubUser)} ha caducado o se revocó</b>
             <div class="muted">GitHub lo rechaza, así que no se pueden ver los proyectos. Descargar y subir cambios sigue funcionando.</div>
           </div>
           <button class="primary" id="renew-token">Renovar token</button>
@@ -63,14 +63,14 @@ function renderRepos() {
       <div class="row" data-repo="${esc(r.fullName)}">
         <div class="info">
           <b>${mine ? '' : esc(r.owner) + ' / '}${esc(r.name)}</b>
-          <span class="badge neutral">${r.private ? '🔒 Privado' : 'Público'}</span>
-          ${r.localPath ? '<span class="badge ok">✓ En tu ordenador</span>' : ''}
+          <span class="badge neutral">${r.private ? icon('lock') + ' Privado' : 'Público'}</span>
+          ${r.localPath ? '<span class="badge ok">En tu ordenador</span>' : ''}
           ${r.description ? `<div class="desc">${esc(r.description)}</div>` : ''}
           <div class="muted">Último cambio ${esc(ago(r.updatedAt))}</div>
         </div>
         <div class="actions">
           ${r.localPath ? '' : `<button data-download>Descargar</button>`}
-          <button class="primary" data-manage>Gestionar →</button>
+          <button data-manage>Gestionar →</button>
         </div>
       </div>`;
     })

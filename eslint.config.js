@@ -23,6 +23,7 @@ const shared = [
   'tokenModal',
   'grantPending',
   'hasGh',
+  'icon',
   'labelFor',
   'listWithMore',
   'loadAccounts',

@@ -65,7 +65,7 @@ function renderRepoPage() {
     ? `
       <div class="setting">
         <div>
-          <b>${r.private ? '🔒 Privado' : '🌍 Público'}</b>
+          <b>${r.private ? icon('lock') + ' Privado' : icon('globe') + ' Público'}</b>
           <div class="muted">${r.private ? 'Solo tú y las personas invitadas pueden verlo.' : 'Cualquiera en internet puede verlo y descargarlo.'}</div>
         </div>
         <button data-act="visibility">${r.private ? 'Hacer público' : 'Hacer privado'}</button>
@@ -98,14 +98,14 @@ function renderRepoPage() {
           ? listWithMore(
               r.issues.map(
                 (i) => `<li><div class="grow"><div class="title">${esc(i.title)}</div>
-                  <div class="muted">#${i.number} · ${esc(i.author || '')} · ${esc(ago(i.date))}${i.comments ? ` · 💬 ${i.comments}` : ''}</div></div>
+                  <div class="muted">#${i.number} · ${esc(i.author || '')} · ${esc(ago(i.date))}${i.comments ? ` · ${icon('chat')} ${i.comments}` : ''}</div></div>
                   <button class="link" data-web="${esc(i.url)}">Ver</button>
                   ${r.archived ? '' : `<button data-act="close-issue" data-number="${i.number}" data-title="${esc(i.title)}">✓ Hecha</button>`}</li>`
               ),
               5,
               (n) => `Ver ${plural(n, 'tarea más', 'tareas más')}`
             )
-          : '<p class="muted">No hay tareas pendientes. 🎉</p>'
+          : '<p class="muted">No hay tareas pendientes.</p>'
       }
       ${
         r.archived
@@ -133,10 +133,10 @@ function renderRepoPage() {
     : '';
 
   $('#repo-body').innerHTML = `
-    ${r.archived ? '<div class="result err">📦 Este proyecto está archivado: se puede ver y descargar, pero no se pueden subir cambios.</div>' : ''}
+    ${r.archived ? '<div class="result err">' + icon('box') + ' Este proyecto está archivado: se puede ver y descargar, pero no se pueden subir cambios.</div>' : ''}
     <div class="repo-head card">
       <div class="grow">
-        <h2>${esc(r.name)} <span class="badge neutral">${r.private ? '🔒 Privado' : '🌍 Público'}</span></h2>
+        <h2>${esc(r.name)} <span class="badge neutral">${r.private ? icon('lock') + ' Privado' : icon('globe') + ' Público'}</span></h2>
         <div class="muted">${esc(r.fullName)}</div>
         <p class="desc">${r.description ? esc(r.description) : '<span class="muted">Sin descripción</span>'}
           ${r.admin ? '<button class="link" data-act="edit-desc">Editar</button>' : ''}</p>
@@ -154,7 +154,7 @@ function renderRepoPage() {
       <div class="col">
         ${
           r.localPath
-            ? `<section class="card"><h3>En tu ordenador</h3><div class="muted path local-path" title="${esc(r.localPath)}">📁 ${esc(shortPath(r.localPath))}</div>
+            ? `<section class="card"><h3>En tu ordenador</h3><div class="muted path local-path" title="${esc(r.localPath)}">${icon('folder')} ${esc(shortPath(r.localPath))}</div>
                <div id="local-box"><p class="muted">Comprobando…</p></div></section>`
             : ''
         }
@@ -382,7 +382,7 @@ $('#repo-body').addEventListener('click', async (e) => {
       if (!confirm(msg)) return;
       return busy(btn, async () => {
         await call('setArchived', pageAccount.alias, r.fullName, !r.archived);
-        toast(r.archived ? 'Desarchivado' : 'Archivado 📦');
+        toast(r.archived ? 'Desarchivado' : 'Archivado');
         await reloadRepoPage();
       });
     }

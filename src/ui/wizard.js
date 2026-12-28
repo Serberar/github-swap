@@ -47,7 +47,7 @@ function wizard(acc, step) {
       <div class="result ok">«${esc(acc.label)}» está conectada como @${esc(acc.githubUser)}. Ya puedes usarla.</div>
       <div class="modal-actions">
         <button data-close>Cerrar</button>
-        <button class="primary" id="go-projects">📂 Ver mis proyectos</button>
+        <button class="primary" id="go-projects">${icon('folder')} Ver mis proyectos</button>
       </div>`;
     $('#go-projects').addEventListener('click', () => {
       modal.close();

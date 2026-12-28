@@ -30,9 +30,9 @@ async function loadPending() {
     );
     box.innerHTML = items.length
       ? `<details class="pending"${localStorage.getItem('pendingOpen') === '1' ? ' open' : ''}>
-          <summary><span class="grow"><b>⚠️ Trabajo pendiente</b> <span class="muted">en ${plural(items.length, 'proyecto', 'proyectos')}</span></span>${refresh}</summary>
-          ${up.length ? `<h4>⬆️ Pendiente de subir</h4><ul class="people">${toUpload.join('')}</ul>` : ''}
-          ${down.length ? `<h4>⬇️ Pendiente de descargar</h4><ul class="people">${toDownload.join('')}</ul>` : ''}
+          <summary><span class="grow"><b>${icon('warn')} Trabajo pendiente</b> <span class="muted">en ${plural(items.length, 'proyecto', 'proyectos')}</span></span>${refresh}</summary>
+          ${up.length ? `<h4>${icon('up')} Pendiente de subir</h4><ul class="people">${toUpload.join('')}</ul>` : ''}
+          ${down.length ? `<h4>${icon('down')} Pendiente de descargar</h4><ul class="people">${toDownload.join('')}</ul>` : ''}
         </details>`
       : `<div class="pending ok"><span class="grow">✓ Todos tus proyectos están al día</span>${refresh}</div>`;
   } catch {

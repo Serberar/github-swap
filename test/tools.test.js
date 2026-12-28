@@ -28,7 +28,8 @@ test('con git y gh en el sistema, usa el gh del sistema', async () => {
   assert.equal(tools.gh(), 'gh');
 });
 
-test('sin gh ni copia dentro de la app, lo dice', async () => {
+test('sin gh ni copia dentro de la app, lo dice', async (t) => {
+  t.mock.method(require('node:fs'), 'existsSync', () => false); // tras compilar hay una copia en vendor/
   available.add('git');
   const st = await tools.status();
   assert.equal(st.gh, false);
