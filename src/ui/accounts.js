@@ -15,7 +15,7 @@ function renderSetup(hasGit) {
     : `<div class="pending setup">
         <div class="grow">
           <b>⚠️ Falta Git en este ordenador</b>
-          <div class="muted">Sin Git la app no puede descargar ni subir proyectos. Se instala en un par de minutos; Windows te pedirá permiso.</div>
+          <div class="muted">Sin Git la app no puede descargar ni subir proyectos. Se instala en un par de minutos; el sistema te pedirá permiso.</div>
         </div>
         <button class="primary" id="install-git">Instalar Git</button>
       </div>`;

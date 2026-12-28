@@ -1,6 +1,6 @@
 # GitHub Swap
 
-Desktop app (Electron) to use several GitHub accounts on the same computer without touching the terminal: SSH keys, identities and projects.
+Desktop app for Windows and Linux (Electron) to use several GitHub accounts on the same computer without touching the terminal: SSH keys, identities and projects.
 
 ![Accounts in GitHub Swap](docs/cuentas.webp)
 
@@ -12,7 +12,7 @@ Desktop app (Electron) to use several GitHub accounts on the same computer witho
 
 ## Run it
 
-Download the installer from Releases, or:
+Download the installer from Releases (`.exe` for Windows, `.deb` for Ubuntu/Debian), or:
 
 ```bash
 npm install

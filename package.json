@@ -1,6 +1,6 @@
 {
   "name": "github-swap",
-  "version": "0.5.12",
+  "version": "0.6.0",
   "description": "Gestiona varias cuentas de GitHub (claves SSH, identidades y repos) desde una interfaz sencilla",
   "author": "Sergio Bernabé",
   "main": "main.js",
@@ -9,6 +9,8 @@
     "test": "node --test test/*.test.js",
     "predist": "node scripts/fetch-gh.js",
     "dist": "electron-builder --win nsis",
+    "predist:linux": "node scripts/fetch-gh.js",
+    "dist:linux": "electron-builder --linux deb",
     "lint": "eslint ."
   },
   "devDependencies": {
@@ -50,6 +52,32 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "GitHub Swap"
+    },
+    "linux": {
+      "target": "deb",
+      "executableName": "github-swap",
+      "category": "Development",
+      "synopsis": "Varias cuentas de GitHub en el mismo equipo",
+      "maintainer": "Sergio Bernabé <Serberar@users.noreply.github.com>"
+    },
+    "deb": {
+      "packageName": "github-swap",
+      "artifactName": "github-swap_${version}_${arch}.deb",
+      "depends": [
+        "git",
+        "openssh-client",
+        "pkexec | policykit-1",
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
     }
-  }
+  },
+  "homepage": "https://github.com/Serberar/github-swap"
 }

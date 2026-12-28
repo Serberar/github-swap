@@ -1,0 +1,50 @@
+# Al subir una etiqueta vX.Y.Z: pruebas, instalador de Windows (.exe) y paquete de Linux (.deb), y una sola release
+# con los dos. Tienen que ir juntos: cada app busca el suyo en la última release.
+name: Publicar versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, script: dist, archivos: "release/*.exe" }
+          - { os: ubuntu-latest, script: "dist:linux", archivos: "release/*.deb" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: La etiqueta coincide con package.json
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm test
+      - run: npm run ${{ matrix.script }} -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: ${{ matrix.archivos }}
+          if-no-files-found: error
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: archivos
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" archivos/* -R "$GITHUB_REPOSITORY" --title "GitHub Swap $GITHUB_REF_NAME" --generate-notes

@@ -1,4 +1,4 @@
-// Descarga GitHub CLI portable (licencia MIT) para meterlo en el instalador: vendor/gh/gh.exe.
+// Descarga GitHub CLI portable (licencia MIT) para meterlo en el instalador: vendor/gh/gh.exe (o vendor/gh/gh en Linux).
 // Comprueba la suma SHA-256 que publica GitHub antes de usarlo. Se ejecuta solo antes de `npm run dist`.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -7,7 +7,9 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const GH_VERSION = '2.102.0';
-const ZIP = `gh_${GH_VERSION}_windows_amd64.zip`;
+const WIN = process.platform === 'win32';
+const EXE = WIN ? 'gh.exe' : 'gh';
+const ZIP = WIN ? `gh_${GH_VERSION}_windows_amd64.zip` : `gh_${GH_VERSION}_linux_amd64.tar.gz`;
 const BASE = `https://github.com/cli/cli/releases/download/v${GH_VERSION}`;
 const OUT = path.join(__dirname, '..', 'vendor', 'gh');
 const STAMP = path.join(OUT, 'VERSION');
@@ -32,7 +34,7 @@ async function download(url) {
 }
 
 (async () => {
-  if (fs.existsSync(STAMP) && fs.readFileSync(STAMP, 'utf8').trim() === GH_VERSION && fs.existsSync(path.join(OUT, 'gh.exe'))) {
+  if (fs.existsSync(STAMP) && fs.readFileSync(STAMP, 'utf8').trim() === GH_VERSION && fs.existsSync(path.join(OUT, EXE))) {
     console.log(`gh ${GH_VERSION} ya está en vendor/gh`);
     return;
   }
@@ -52,13 +54,14 @@ async function download(url) {
     const extracted = path.join(tmp, 'x');
     fs.mkdirSync(extracted);
     // El tar de Windows 10+ abre .zip (ruta fija: desde Git Bash «tar» sería el de Linux, que no entiende C:\)
-    const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    const tar = WIN ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
     execFileSync(tar, ['-xf', zipPath, '-C', extracted]);
-    const exe = findFile(extracted, 'gh.exe');
-    if (!exe) throw new Error('El zip no trae gh.exe');
+    const exe = findFile(extracted, EXE);
+    if (!exe) throw new Error(`La descarga no trae ${EXE}`);
     fs.rmSync(OUT, { recursive: true, force: true });
     fs.mkdirSync(OUT, { recursive: true });
-    fs.copyFileSync(exe, path.join(OUT, 'gh.exe'));
+    fs.copyFileSync(exe, path.join(OUT, EXE));
+    fs.chmodSync(path.join(OUT, EXE), 0o755);
     const license = findFile(extracted, 'LICENSE');
     if (license) fs.copyFileSync(license, path.join(OUT, 'LICENSE'));
     fs.writeFileSync(STAMP, GH_VERSION);

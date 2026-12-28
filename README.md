@@ -2,7 +2,7 @@
 
 **Español** · [English](README.en.md)
 
-Aplicación de escritorio para Windows que gestiona **varias cuentas de GitHub** desde una interfaz sencilla, sin pelearse con la terminal: claves SSH, identidades de Git y repositorios de cada cuenta.
+Aplicación de escritorio para Windows y Linux que gestiona **varias cuentas de GitHub** desde una interfaz sencilla, sin pelearse con la terminal: claves SSH, identidades de Git y repositorios de cada cuenta.
 
 ![Pantalla de cuentas con datos de ejemplo](docs/cuentas.webp)
 
@@ -17,11 +17,18 @@ Aplicación de escritorio para Windows que gestiona **varias cuentas de GitHub**
 
 ## Descarga
 
-Descarga el instalador desde Releases y ábrelo. Se instala solo para tu usuario.
+- **Windows:** descarga el `.exe` desde Releases y ábrelo. Se instala solo para tu usuario.
+- **Ubuntu / Debian (64 bits):** descarga el `.deb` desde Releases e instálalo:
+
+  ```bash
+  sudo apt install ./github-swap_*_amd64.deb
+  ```
+
+  Al actualizar, el sistema te pide la contraseña.
 
 ## Tecnologías
 
-Electron, Node.js y JavaScript. Empaquetado con electron-builder (instalador NSIS para Windows).
+Electron, Node.js y JavaScript. Empaquetado con electron-builder (instalador NSIS para Windows y `.deb` para Linux).
 
 ## Desarrollo
 
@@ -39,8 +46,11 @@ npm test
 ## Generar el instalador
 
 ```bash
-npm run dist       # crea el instalador en release/ (NSIS, Windows)
+npm run dist         # en Windows: instalador NSIS en release/
+npm run dist:linux   # en Linux: paquete .deb en release/
 ```
+
+Al subir una etiqueta `vX.Y.Z`, GitHub compila los dos y publica la release.
 
 ## Estructura
 

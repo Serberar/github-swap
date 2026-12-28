@@ -119,7 +119,7 @@ const handlers = {
 
   async installUpdate() {
     if (!update) throw new Error('No hay ninguna actualización pendiente');
-    await updater.install(update);
+    if (await updater.install(update)) app.relaunch();
     setTimeout(() => app.quit(), 500);
   },
 
@@ -233,7 +233,7 @@ const handlers = {
   },
 
   async openInEditor(dir) {
-    await shell.openExternal('vscode://file/' + encodeURI(dir.replace(/\\/g, '/')));
+    await shell.openExternal('vscode://file/' + encodeURI(dir.replace(/\\/g, '/').replace(/^\//, '')));
   },
 
   async pendingWork() {
